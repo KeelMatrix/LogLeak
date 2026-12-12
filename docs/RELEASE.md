@@ -4,7 +4,7 @@ This repository publishes `KeelMatrix.LogLeak` from an exact semantic-version ta
 
 ## Before tagging
 
-1. Update the package version in `Directory.Build.props` and keep central dependency versions exact in `Directory.Packages.props`.
+1. Update the package version in `Directory.Build.props` and the matching exact `KeelMatrix.LogLeak` reference in `Directory.Packages.props`. Keep `KeelMatrix.Telemetry` at `[0.1.1, 0.2.0)`. Other central entries must specify a single version.
 2. Add a finalized entry to `CHANGELOG.md` in the form `## [X.Y.Z] - YYYY-MM-DD`. Keep `## [Unreleased]` separate. For the first public release, use only an `Added` section and describe the product users receive. For later versions, validate with `-ReleaseKind Subsequent`.
 3. Run the repository-controlled contract check with the intended tag and date. The date is required and must match the date of the exact commit that will be tagged:
 
@@ -13,7 +13,7 @@ This repository publishes `KeelMatrix.LogLeak` from an exact semantic-version ta
    pwsh ./build/Validate-ReleaseContract.ps1 -Version 0.1.1 -Tag v0.1.1 -ExpectedReleaseDate <exact-commit-date> -ReleaseKind Subsequent
    ```
 
-   The check verifies the finalized changelog entry, package version, tag, exact dependency versions, install examples, release date, and selected release-kind criteria. It fails closed on an unfinished entry or metadata mismatch; first-public validation also rejects remediation-history wording.
+   The check verifies the finalized changelog entry, package version, tag, central dependency versions and Telemetry range, install examples, release date, and selected release-kind criteria. It fails closed on an unfinished entry or metadata mismatch. First-public validation also rejects remediation-history wording.
 
 4. Run the complete local package gate:
 

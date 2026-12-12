@@ -303,7 +303,15 @@ function Assert-DependencyVersions {
         if ($centralVersions.ContainsKey($id)) {
             Fail-Contract "central package '$id' is declared more than once."
         }
-        $centralVersions[$id] = Get-ExactVersion $version "central package '$id'"
+        if ($id -eq 'KeelMatrix.Telemetry') {
+            if ($version -ne '[0.1.1, 0.2.0)') {
+                Fail-Contract "Telemetry range must be '[0.1.1, 0.2.0)', found '$version'."
+            }
+            $centralVersions[$id] = $version
+        }
+        else {
+            $centralVersions[$id] = Get-ExactVersion $version "central package '$id'"
+        }
     }
 
     $packageIdNode = $project.SelectSingleNode("/*[local-name()='Project']/*[local-name()='PropertyGroup']/*[local-name()='PackageId']")
@@ -350,7 +358,7 @@ function Assert-DependencyVersions {
             continue
         }
         if (-not $centralVersions.ContainsKey($id)) {
-            Fail-Contract "package reference '$id' has no exact central version."
+            Fail-Contract "package reference '$id' has no central version."
         }
     }
 }

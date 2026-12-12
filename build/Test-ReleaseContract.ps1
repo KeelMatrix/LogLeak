@@ -25,7 +25,9 @@ function New-Fixture {
         [Parameter(Mandatory)][string] $Changelog,
         [string] $SourceVersion = '0.1.0',
         [string] $InstallVersion = $SourceVersion,
-        [string] $ShippingPackageVersion = '0.1.0'
+        [string] $ShippingPackageVersion = '0.1.0',
+        [Parameter(Mandatory)][string] $TelemetryVersion,
+        [Parameter(Mandatory)][string] $LoggingVersion
     )
 
     New-Item -ItemType Directory -Force -Path (Join-Path $Path 'build') | Out-Null
@@ -44,8 +46,8 @@ function New-Fixture {
 <Project>
   <ItemGroup>
     <PackageVersion Include="KeelMatrix.LogLeak" Version="[$ShippingPackageVersion]" />
-    <PackageVersion Include="KeelMatrix.Telemetry" Version="[0.1.1]" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.3" />
+    <PackageVersion Include="KeelMatrix.Telemetry" Version="$TelemetryVersion" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$LoggingVersion" />
   </ItemGroup>
 </Project>
 "@ | Set-Content -LiteralPath (Join-Path $Path 'Directory.Packages.props') -Encoding utf8NoBOM
@@ -80,12 +82,14 @@ function Invoke-Scenario {
         [string] $SourceVersion = '0.1.0',
         [string] $InstallVersion = $SourceVersion,
         [string] $ShippingPackageVersion = '0.1.0',
+        [string] $TelemetryVersion = '[0.1.1, 0.2.0)',
+        [string] $LoggingVersion = '8.0.3',
         [string] $ReleaseKind = 'FirstPublic',
         [string] $ExpectedDiagnostic
     )
 
     $scenarioRoot = Join-Path $fixtureRoot ($Name -replace '[^A-Za-z0-9-]', '-')
-    New-Fixture $scenarioRoot $Changelog $SourceVersion $InstallVersion $ShippingPackageVersion
+    New-Fixture $scenarioRoot $Changelog $SourceVersion $InstallVersion $ShippingPackageVersion -TelemetryVersion $TelemetryVersion -LoggingVersion $LoggingVersion
 
     $arguments = @(
         '-NoProfile',
@@ -307,6 +311,18 @@ try {
     Test-ReleaseResolver
     Invoke-Scenario -Name 'planned-unreleased-rejected' -Changelog $plannedChangelog -ShouldPass $false -ExpectedDiagnostic 'no finalized'
     Invoke-Scenario -Name 'finalized-consistent-passes' -Changelog $finalizedChangelog -ShouldPass $true
+    $invalidTelemetry = [ordered]@{
+        'exact-pin' = '[0.1.1]'
+        'old-floor' = '[0.1.0, 0.2.0)'
+        'excludes-minimum' = '(0.1.1, 0.2.0)'
+        'requires-later-patch' = '[0.1.2, 0.2.0)'
+        'includes-next-minor' = '[0.1.1, 0.2.0]'
+        'unbounded' = '0.1.1'
+    }
+    foreach ($case in $invalidTelemetry.GetEnumerator()) {
+        Invoke-Scenario -Name "telemetry-$($case.Key)-rejected" -Changelog $finalizedChangelog -ShouldPass $false -TelemetryVersion $case.Value -ExpectedDiagnostic 'Telemetry range'
+    }
+    Invoke-Scenario -Name 'other-dependency-range-rejected' -Changelog $finalizedChangelog -ShouldPass $false -LoggingVersion '[8.0.3, 9.0.0)' -ExpectedDiagnostic 'non-exact'
     Invoke-Scenario -Name 'subsequent-release-passes' -Changelog $subsequentChangelog -ShouldPass $true -ReleaseKind Subsequent -Tag 'v0.1.1' -Version '0.1.1' -SourceVersion '0.1.1' -InstallVersion '0.1.1' -ShippingPackageVersion '0.1.1'
     Invoke-Scenario -Name 'changelog-package-mismatch-rejected' -Changelog $finalizedChangelog -ShouldPass $false -SourceVersion '0.1.1' -InstallVersion '0.1.1' -ExpectedDiagnostic "source property 'Version'"
     Invoke-Scenario -Name 'shipping-package-version-mismatch-rejected' -Changelog $finalizedChangelog -ShouldPass $false -ShippingPackageVersion '0.1.1' -ExpectedDiagnostic "central shipping package 'KeelMatrix.LogLeak'"

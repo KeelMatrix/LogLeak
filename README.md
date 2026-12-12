@@ -11,6 +11,8 @@ dotnet add package Microsoft.Extensions.Logging
 
 The second package supplies the `AddLogging` registration API used by the quick start.
 
+LogLeak 0.1.1 accepts `KeelMatrix.Telemetry` 0.1.x starting at 0.1.1. The .NET Standard 2.0 asset also requires `System.Text.Json` 10.0.16 or later. The .NET 8 asset adds no JSON package dependency.
+
 ## Quick start
 
 ```csharp

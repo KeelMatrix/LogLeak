@@ -324,7 +324,7 @@ function Invoke-Inspect {
     }
     $dependencyNodes = @($dependencyGroups | ForEach-Object { $_.SelectNodes("./*[local-name()='dependency']") })
     $commonDependencies = @{
-        'KeelMatrix.Telemetry' = '[0.1.1]'
+        'KeelMatrix.Telemetry' = '[0.1.1, 0.2.0)'
         'Microsoft.Extensions.Logging.Abstractions' = '8.0.3'
     }
     $frameworks = @($dependencyGroups | ForEach-Object { $_.GetAttribute('targetFramework') })
@@ -346,11 +346,12 @@ function Invoke-Inspect {
         foreach ($dependency in $groupDependencies) {
             $id = $dependency.GetAttribute('id')
             if (-not $expectedDependencies.ContainsKey($id)) {
-                throw "Unexpected package dependency '$id'."
+                throw "Unexpected or duplicate package dependency '$id'."
             }
             if ($dependency.GetAttribute('version') -ne $expectedDependencies[$id]) {
                 throw "Dependency '$id' resolved as '$($dependency.GetAttribute('version'))', expected '$($expectedDependencies[$id])'."
             }
+            $expectedDependencies.Remove($id)
         }
     }
 
@@ -420,7 +421,7 @@ function Invoke-Smoke {
   <ItemGroup>
     <Compile Include="$repositoryRoot/docs/examples/SourceGeneratedLoggingExample.cs" Link="SourceGeneratedLoggingExample.cs" />
     <PackageReference Include="KeelMatrix.LogLeak" Version="$Version" GeneratePathProperty="true" ExcludeAssets="compile;runtime" />
-    <PackageReference Include="KeelMatrix.Telemetry" Version="0.1.1" />
+    <PackageReference Include="KeelMatrix.Telemetry" Version="[0.1.1, 0.2.0)" />
     <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.1" />
     <Reference Include="KeelMatrix.LogLeak">
       <HintPath>`$(PkgKeelMatrix_LogLeak)/lib/netstandard2.0/KeelMatrix.LogLeak.dll</HintPath>
