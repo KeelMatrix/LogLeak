@@ -323,14 +323,22 @@ function Invoke-Inspect {
         throw "Expected dependency groups for net8.0 and netstandard2.0, found $($dependencyGroups.Count)."
     }
     $dependencyNodes = @($dependencyGroups | ForEach-Object { $_.SelectNodes("./*[local-name()='dependency']") })
-    $expectedDependencies = @{
+    $commonDependencies = @{
         'KeelMatrix.Telemetry' = '[0.1.1]'
         'Microsoft.Extensions.Logging.Abstractions' = '8.0.3'
     }
-    if ($dependencyNodes.Count -ne ($expectedDependencies.Count * $dependencyGroups.Count)) {
-        throw "Package dependency count was $($dependencyNodes.Count), expected $($($expectedDependencies.Count * $dependencyGroups.Count))."
+    $frameworks = @($dependencyGroups | ForEach-Object { $_.GetAttribute('targetFramework') })
+    if (Compare-Object @('net8.0', '.NETStandard2.0') $frameworks) {
+        throw "Unexpected package dependency frameworks: $frameworks"
+    }
+    if ($dependencyNodes.Count -ne 5) {
+        throw "Package dependency count was $($dependencyNodes.Count), expected 5."
     }
     foreach ($group in $dependencyGroups) {
+        $expectedDependencies = $commonDependencies.Clone()
+        if ($group.GetAttribute('targetFramework') -eq '.NETStandard2.0') {
+            $expectedDependencies['System.Text.Json'] = '10.0.16'
+        }
         $groupDependencies = @($group.SelectNodes("./*[local-name()='dependency']"))
         if ($groupDependencies.Count -ne $expectedDependencies.Count) {
             throw "A package dependency group contained $($groupDependencies.Count) dependencies, expected $($expectedDependencies.Count)."
