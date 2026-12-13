@@ -4,11 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-13
+
 ### Changed
 
-- Allow `KeelMatrix.Telemetry` 0.1.x from 0.1.1 onward so packages that share the client can use the same patch version.
-- Require `System.Text.Json` 10.0.16 or later for .NET Standard 2.0, including when another package requires Telemetry 0.1.1.
-- Delegate telemetry failure handling to the shared `KeelMatrix.Telemetry` client.
+- LogLeak can share `KeelMatrix.Telemetry` 0.1.1 or any later 0.1.x patch with other packages.
+- The .NET Standard 2.0 asset now requires `System.Text.Json` 10.0.16 or later, even with `KeelMatrix.Telemetry` 0.1.1.
+- Both targets now require `Microsoft.Extensions.Logging.Abstractions` 8.0.3 or later, up from 8.0.2.
 
 ## [0.1.0] - 2026-09-23
 
