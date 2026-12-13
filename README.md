@@ -6,10 +6,15 @@ Redaction code is not proof that sensitive values stayed out of logs. LogLeak le
 
 ```bash
 dotnet add package KeelMatrix.LogLeak
-dotnet add package Microsoft.Extensions.Logging
 ```
 
-The second package supplies the `AddLogging` registration API used by the quick start.
+For a new .NET 8 or .NET 9 app, the quick start uses the following version of `Microsoft.Extensions.Logging` for `AddLogging`. If your app already provides `AddLogging`, skip this command and keep your compatible logging version.
+
+```bash
+dotnet add package Microsoft.Extensions.Logging --version 10.0.13
+```
+
+LogLeak's only direct logging dependency is `Microsoft.Extensions.Logging.Abstractions` 8.0.3 or later.
 
 LogLeak 0.1.1 accepts `KeelMatrix.Telemetry` 0.1.x starting at 0.1.1. The .NET Standard 2.0 asset also requires `System.Text.Json` 10.0.16 or later. The .NET 8 asset adds no JSON package dependency.
 

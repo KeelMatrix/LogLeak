@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- The [quick start](README.md#install) now specifies a compatible logging package version so new .NET 8 and .NET 9 apps build with warnings treated as errors.
+
 ## [0.1.1] - 2026-12-13
 
 ### Changed
